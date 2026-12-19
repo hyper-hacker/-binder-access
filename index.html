@@ -7,13 +7,11 @@
 <style>
   :root {
     --bg: #070a12;
-    --bg2: #0d1322;
     --card: rgba(20, 27, 45, 0.85);
     --border: rgba(59, 130, 246, 0.18);
     --text: #e5edf8;
     --muted: #8b9bb4;
     --accent: #3b82f6;
-    --accent2: #06b6d4;
     --success: #22c55e;
     --warn: #f59e0b;
     --danger: #ef4444;
@@ -33,7 +31,6 @@
 
   .container { max-width: 1280px; margin: 0 auto; }
 
-  /* HEADER */
   .header {
     display: flex; justify-content: space-between; align-items: center;
     flex-wrap: wrap; gap: 15px; margin-bottom: 26px;
@@ -69,7 +66,6 @@
     100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
   }
 
-  /* STATS */
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 22px; }
   .stat {
     background: var(--card); border: 1px solid var(--border); border-radius: 14px;
@@ -83,7 +79,6 @@
   .stat-num { font-size: 22px; font-weight: 800; }
   .stat-label { font-size: 12px; color: var(--muted); }
 
-  /* TABS */
   .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
   .tab {
     padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
@@ -96,15 +91,15 @@
     color: #fff; border-color: transparent; box-shadow: 0 6px 20px rgba(59,130,246,.35);
   }
 
-  /* GRID / CARDS */
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 18px; }
+
   .card {
     background: var(--card); border-radius: 16px; padding: 20px;
     border: 1px solid var(--border); position: relative; overflow: hidden;
     backdrop-filter: blur(12px);
     transition: transform .25s, box-shadow .25s, border-color .25s;
-    animation: cardIn .35s ease both;
   }
+  .card.animate-in { animation: cardIn .35s ease both; }
   @keyframes cardIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
   .card:hover { transform: translateY(-4px); box-shadow: 0 14px 36px rgba(0,0,0,.45); }
 
@@ -126,11 +121,11 @@
   .nick { font-size: 18px; font-weight: 800; color: #fff; }
   .db-key { font-size: 11px; color: #64748b; }
 
-  /* BADGES */
   .badge {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 5px 11px; border-radius: 20px; font-size: 11px;
     font-weight: 700; text-transform: uppercase; letter-spacing: .4px;
+    white-space: nowrap;
   }
   .badge-online { background: rgba(34,197,94,.15); color: #4ade80; border: 1px solid rgba(34,197,94,.35); }
   .badge-offline { background: rgba(148,163,184,.12); color: #94a3b8; border: 1px solid rgba(148,163,184,.25); }
@@ -141,11 +136,10 @@
 
   .pulse-icon {
     width: 8px; height: 8px; border-radius: 50%; background: currentColor;
-    box-shadow: 0 0 8px currentColor;
+    box-shadow: 0 0 8px currentColor; flex-shrink: 0;
   }
   .badge-online .pulse-icon { animation: pulseDot 1.4s infinite; }
 
-  /* INFO */
   .info-grid {
     display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px;
     margin: 14px 0 16px; font-size: 13px;
@@ -158,7 +152,6 @@
     background: rgba(59,130,246,.18); color: #93c5fd; font-weight: 700;
   }
 
-  /* ACTIONS */
   .actions { display: flex; gap: 10px; }
   .btn {
     flex: 1; padding: 10px 12px; border: none; border-radius: 10px;
@@ -178,7 +171,6 @@
   }
   .empty-icon { font-size: 42px; margin-bottom: 10px; opacity: .5; }
 
-  /* TOAST */
   .toast-wrap { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 999; }
   .toast {
     background: rgba(15,23,42,.95); border: 1px solid var(--accent); color: #fff;
@@ -231,11 +223,10 @@
     <button class="tab" data-filter="offline">Офлайн</button>
   </div>
 
-  <div class="grid" id="userGrid">
-    <div class="empty-state">
-      <div class="empty-icon">⏳</div>
-      Загрузка данных...
-    </div>
+  <div class="grid" id="userGrid"></div>
+  <div class="empty-state" id="emptyState" style="display:none;">
+    <div class="empty-icon">📭</div>
+    Нет пользователей в этой категории
   </div>
 </div>
 
@@ -262,8 +253,8 @@
 
   let usersData = {};
   let currentFilter = 'all';
+  const cardCache = new Map(); // key -> { root, refs, sig }
 
-  // Парсер времени: поддерживает и Unix ms, и старый битый YYYYMMDDHH24MISS
   function parseTs(val) {
     if (!val) return null;
     if (typeof val === 'number' || /^\d+$/.test(String(val))) {
@@ -308,23 +299,124 @@
     const running = user.binderRunning === true && fresh;
 
     if (user.banned || user.status === 'banned') {
-      return { cls: 'banned', badge: 'badge-banned', text: 'Заблокирован', icon: '⛔', isOnline: false };
+      return { cls: 'banned', badge: 'badge-banned', text: 'Заблокирован', isOnline: false, isBanned: true, isPending: false };
     }
     if (user.status === 'pending') {
-      return { cls: 'pending', badge: 'badge-pending', text: 'Заявка', icon: '⏳', isOnline: false };
+      return { cls: 'pending', badge: 'badge-pending', text: 'Заявка', isOnline: false, isBanned: false, isPending: true };
     }
     if (running) {
-      return { cls: 'online', badge: 'badge-online', text: 'Биндер запущен', icon: '🟢', isOnline: true };
+      return { cls: 'online', badge: 'badge-online', text: 'Биндер запущен', isOnline: true, isBanned: false, isPending: false };
     }
-    return { cls: 'offline', badge: 'badge-offline', text: 'Офлайн', icon: '⚪', isOnline: false };
+    return { cls: 'offline', badge: 'badge-offline', text: 'Офлайн', isOnline: false, isBanned: false, isPending: false };
   }
 
-  function renderUsers() {
+  function matchesFilter(user, st) {
+    if (currentFilter === 'all') return true;
+    if (currentFilter === 'online') return st.isOnline;
+    if (currentFilter === 'pending') return st.isPending;
+    if (currentFilter === 'banned') return st.isBanned;
+    if (currentFilter === 'offline') return !st.isOnline && !st.isPending && !st.isBanned;
+    return true;
+  }
+
+  function createCard(key, user) {
+    const el = document.createElement('div');
+    el.className = 'card animate-in';
+    el.innerHTML = `
+      <div class="card-top">
+        <div class="nick-wrap">
+          <div class="nick"></div>
+          <div class="db-key"></div>
+        </div>
+        <span class="badge">
+          <span class="pulse-icon"></span>
+          <span class="badge-text"></span>
+        </span>
+      </div>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label">Текущий ID</div>
+          <div class="info-val"><span class="id-pill"></span></div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Активность (МСК)</div>
+          <div class="info-val ago-val"></div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Последний пинг</div>
+          <div class="info-val ping-val"></div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Создан</div>
+          <div class="info-val created-val"></div>
+        </div>
+      </div>
+      <div class="actions"></div>
+    `;
+
+    const refs = {
+      nick: el.querySelector('.nick'),
+      dbKey: el.querySelector('.db-key'),
+      badge: el.querySelector('.badge'),
+      badgeText: el.querySelector('.badge-text'),
+      idPill: el.querySelector('.id-pill'),
+      agoVal: el.querySelector('.ago-val'),
+      pingVal: el.querySelector('.ping-val'),
+      createdVal: el.querySelector('.created-val'),
+      actions: el.querySelector('.actions')
+    };
+
+    // Убираем класс анимации после первого проигрывания, чтобы не дёргалось
+    el.addEventListener('animationend', () => el.classList.remove('animate-in'), { once: true });
+
+    document.getElementById('userGrid').appendChild(el);
+    const entry = { el, refs, sig: '' };
+    cardCache.set(key, entry);
+    return entry;
+  }
+
+  function updateActions(refs, key, st) {
+    const sig = st.isPending ? 'pending' : (st.isBanned ? 'banned' : 'allowed');
+    if (refs.actions.dataset.sig === sig) return;
+    refs.actions.dataset.sig = sig;
+
+    if (sig === 'pending') {
+      refs.actions.innerHTML = `
+        <button class="btn btn-allow" data-act="allow">✅ Разрешить</button>
+        <button class="btn btn-ban" data-act="ban">❌ Отказать</button>
+      `;
+    } else if (sig === 'banned') {
+      refs.actions.innerHTML = `<button class="btn btn-allow" data-act="allow">🔓 Вернуть доступ</button>`;
+    } else {
+      refs.actions.innerHTML = `<button class="btn btn-ban" data-act="ban">🚫 Запретить</button>`;
+    }
+
+    refs.actions.querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => {
+        if (btn.dataset.act === 'allow')
+          updateUser(key, { status: 'allowed', banned: false });
+        else
+          updateUser(key, { status: 'banned', banned: true });
+      };
+    });
+  }
+
+  function syncUsers() {
     const grid = document.getElementById('userGrid');
+    const emptyState = document.getElementById('emptyState');
     const keys = Object.keys(usersData || {});
 
     let total = 0, online = 0, pending = 0, banned = 0;
-    const cards = [];
+    const presentKeys = new Set(keys);
+    let visibleCount = 0;
+
+    // Удаляем карточки, которых больше нет в базе
+    for (const [key, entry] of cardCache.entries()) {
+      if (!presentKeys.has(key)) {
+        entry.el.remove();
+        cardCache.delete(key);
+      }
+    }
 
     keys.forEach(key => {
       const user = usersData[key];
@@ -333,64 +425,58 @@
       total++;
       const st = getUserStatus(user);
       if (st.isOnline) online++;
-      if (user.status === 'pending') pending++;
-      if (user.banned || user.status === 'banned') banned++;
+      if (st.isPending) pending++;
+      if (st.isBanned) banned++;
 
-      if (currentFilter === 'online' && !st.isOnline) return;
-      if (currentFilter === 'pending' && user.status !== 'pending') return;
-      if (currentFilter === 'banned' && !(user.banned || user.status === 'banned')) return;
-      if (currentFilter === 'offline' && (st.isOnline || user.status === 'pending' || user.banned || user.status === 'banned')) return;
+      let entry = cardCache.get(key);
+      if (!entry) {
+        entry = createCard(key, user);
+      }
 
+      const { el, refs } = entry;
+
+      // Статус-класс
+      if (!el.classList.contains(st.cls)) {
+        el.classList.remove('online', 'offline', 'pending', 'banned');
+        el.classList.add(st.cls);
+      }
+
+      // Бейдж
+      refs.badge.className = 'badge ' + st.badge;
+      if (refs.badgeText.textContent !== st.text)
+        refs.badgeText.textContent = st.text;
+
+      // Ник/ключ
+      const nickStr = user.realNick || user.nick || key;
+      if (refs.nick.textContent !== nickStr) refs.nick.textContent = nickStr;
+      const keyStr = 'key: ' + key;
+      if (refs.dbKey.textContent !== keyStr) refs.dbKey.textContent = keyStr;
+
+      // ID
+      const idStr = String(user.id ?? '-');
+      if (refs.idPill.textContent !== idStr) refs.idPill.textContent = idStr;
+
+      // Время
       const created = parseTs(user.createdAt);
       const lastSeen = parseTs(user.lastSeen);
 
-      let actions = '';
-      if (user.status === 'pending') {
-        actions = `
-          <button class="btn btn-allow" onclick="updateUser('${key}', {status:'allowed', banned:false})">✅ Разрешить</button>
-          <button class="btn btn-ban" onclick="updateUser('${key}', {status:'banned', banned:true})">❌ Отказать</button>
-        `;
-      } else if (user.banned || user.status === 'banned') {
-        actions = `<button class="btn btn-allow" onclick="updateUser('${key}', {status:'allowed', banned:false})">🔓 Вернуть доступ</button>`;
-      } else {
-        actions = `<button class="btn btn-ban" onclick="updateUser('${key}', {status:'banned', banned:true})">🚫 Запретить</button>`;
-      }
+      const agoStr = timeAgo(lastSeen);
+      if (refs.agoVal.textContent !== agoStr) refs.agoVal.textContent = agoStr;
 
-      cards.push(`
-        <div class="card ${st.cls}">
-          <div class="card-top">
-            <div class="nick-wrap">
-              <div class="nick">${user.realNick || user.nick || key}</div>
-              <div class="db-key">key: ${key}</div>
-            </div>
-            <span class="badge ${st.badge}">
-              <span class="pulse-icon"></span>
-              ${st.text}
-            </span>
-          </div>
+      const pingStr = formatMsk(lastSeen);
+      if (refs.pingVal.textContent !== pingStr) refs.pingVal.textContent = pingStr;
 
-          <div class="info-grid">
-            <div class="info-item">
-              <div class="info-label">Текущий ID</div>
-              <div class="info-val"><span class="id-pill">${user.id ?? '-'}</span></div>
-            </div>
-            <div class="info-item">
-              <div class="info-label">Активность (МСК)</div>
-              <div class="info-val">${timeAgo(lastSeen)}</div>
-            </div>
-            <div class="info-item">
-              <div class="info-label">Последний пинг</div>
-              <div class="info-val">${formatMsk(lastSeen)}</div>
-            </div>
-            <div class="info-item">
-              <div class="info-label">Создан</div>
-              <div class="info-val">${formatMsk(created)}</div>
-            </div>
-          </div>
+      const createdStr = formatMsk(created);
+      if (refs.createdVal.textContent !== createdStr) refs.createdVal.textContent = createdStr;
 
-          <div class="actions">${actions}</div>
-        </div>
-      `);
+      // Кнопки
+      updateActions(refs, key, st);
+
+      // Фильтр
+      const visible = matchesFilter(user, st);
+      const targetDisplay = visible ? '' : 'none';
+      if (el.style.display !== targetDisplay) el.style.display = targetDisplay;
+      if (visible) visibleCount++;
     });
 
     document.getElementById('statTotal').textContent = total;
@@ -398,38 +484,30 @@
     document.getElementById('statPending').textContent = pending;
     document.getElementById('statBanned').textContent = banned;
 
-    if (!cards.length) {
-      grid.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div>Нет пользователей в этой категории</div>`;
-    } else {
-      grid.innerHTML = cards.join('');
-    }
+    emptyState.style.display = (visibleCount === 0) ? '' : 'none';
+    grid.style.display = (visibleCount === 0) ? 'none' : '';
   }
 
-  // Часы МСК
   function updateClock() {
-    const now = new Date();
-    document.getElementById('mskClock').textContent = 'МСК: ' + mskFmt.format(now).replace(',', '');
+    document.getElementById('mskClock').textContent = 'МСК: ' + mskFmt.format(new Date()).replace(',', '');
   }
   updateClock();
-  setInterval(() => { updateClock(); renderUsers(); }, 1000);
+  setInterval(() => { updateClock(); syncUsers(); }, 1000);
 
-  // Firebase realtime
   onValue(usersRef, (snapshot) => {
     usersData = snapshot.val() || {};
-    renderUsers();
+    syncUsers();
   });
 
-  // Фильтры
   document.getElementById('tabs').addEventListener('click', (e) => {
     const btn = e.target.closest('.tab');
     if (!btn) return;
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     btn.classList.add('active');
     currentFilter = btn.dataset.filter;
-    renderUsers();
+    syncUsers();
   });
 
-  // Тост
   function showToast(msg) {
     const wrap = document.getElementById('toastWrap');
     const el = document.createElement('div');
