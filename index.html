@@ -1,100 +1,68 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LVPD | Binder Access System</title>
+<title>LVPD | Admin Dashboard</title>
 <style>
-  :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --accent: #3b82f6; --danger: #ef4444; --success: #22c55e; }
+  :root { --bg: #0b0f19; --card: #151b2b; --text: #e2e8f0; --accent: #3b82f6; --danger: #ef4444; --success: #22c55e; }
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
-  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-
-  .container { width: 100%; max-width: 450px; }
-  .card { background: var(--card); padding: 30px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid #334155; text-align: center; }
-
-  h1 { font-size: 24px; margin-bottom: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; }
-  p { color: #94a3b8; font-size: 14px; margin-bottom: 25px; }
-
-  .input-group { margin-bottom: 20px; text-align: left; }
-  label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 8px; text-transform: uppercase; }
-  input { width: 100%; padding: 12px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; color: white; outline: none; transition: 0.3s; }
-  input:focus { border-color: var(--accent); }
-
-  .btn { width: 100%; padding: 14px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.3s; text-transform: uppercase; }
-  .btn-primary { background: var(--accent); color: white; }
-  .btn-primary:hover { background: #2563eb; transform: translateY(-2px); }
-  .btn-request { background: transparent; border: 1px solid var(--accent); color: var(--accent); margin-top: 10px; }
-  .btn-request:hover { background: rgba(59, 130, 246, 0.1); }
-
-  .status-msg { margin-top: 20px; padding: 10px; border-radius: 6px; font-size: 13px; display: none; }
-  .error { background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
-  .success { background: rgba(34, 197, 94, 0.1); color: var(--success); border: 1px solid rgba(34, 197, 94, 0.3); }
-
-  /* Admin Panel Styles */
-  .admin-panel { display: none; max-width: 800px; }
-  .admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px; margin-top: 20px; }
-  .user-card { background: var(--card); padding: 15px; border-radius: 10px; border-left: 4px solid var(--accent); display: flex; justify-content: space-between; align-items: center; }
-  .user-info b { display: block; color: white; }
-  .user-info span { font-size: 12px; color: #94a3b8; }
-  .btn-ban { background: rgba(239, 68, 68, 0.2); color: var(--danger); border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 40px 20px; display: flex; justify-content: center; }
+  
+  .container { width: 100%; max-width: 1100px; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+  h1 { font-size: 24px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; }
+  
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+  
+  .card { 
+    background: var(--card); border-radius: 12px; padding: 20px; 
+    border-left: 4px solid var(--accent); position: relative; 
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3); transition: transform 0.2s;
+  }
+  .card:hover { transform: translateY(-3px); }
+  .card.banned { border-left-color: var(--danger); opacity: 0.7; }
+  .card.request { border-left-color: #f59e0b; } /* Желтый для заявок */
+  
+  .nick { font-size: 18px; font-weight: 700; margin-bottom: 5px; }
+  .info { font-size: 13px; color: #94a3b8; margin-bottom: 15px; line-height: 1.5; }
+  
+  .status-badge { 
+    display: inline-block; padding: 4px 10px; border-radius: 20px; 
+    font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 15px;
+  }
+  .online { background: rgba(34, 197, 94, 0.15); color: var(--success); }
+  .offline { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
+  .pending { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+  
+  .actions { display: flex; gap: 10px; }
+  .btn { 
+    flex: 1; padding: 8px; border: none; border-radius: 6px; 
+    font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.2s;
+  }
+  .btn-allow { background: var(--success); color: white; }
+  .btn-allow:hover { background: #16a34a; }
+  .btn-ban { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
   .btn-ban:hover { background: var(--danger); color: white; }
-
-  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100; align-items: center; justify-content: center; }
-  .modal.active { display: flex; }
-  .modal-content { background: var(--card); padding: 25px; border-radius: 12px; width: 90%; max-width: 400px; }
+  
+  .empty-state { text-align: center; padding: 60px; color: #64748b; grid-column: 1/-1; }
 </style>
 </head>
 <body>
-
-  <!-- ГЛАВНОЕ ОКНО ДЛЯ ИГРОКА -->
-  <div class="container" id="mainScreen">
-    <div class="card">
-      <h1>🚔 LVPD Access</h1>
-      <p>Система контроля доступа к биндеру</p>
-
-      <div class="input-group">
-        <label>Ваш Никнейм (из игры)</label>
-        <input type="text" id="inpNick" placeholder="Riley_Blackwood">
-      </div>
-
-      <button class="btn btn-primary" onclick="checkAccess()">Проверить доступ</button>
-      <button class="btn btn-request" onclick="requestAccess()">📝 Запросить доступ</button>
-
-      <div id="statusBox" class="status-msg"></div>
+  <div class="container">
+    <div class="header">
+      <h1>🛡️ Панель управления доступом</h1>
+      <div style="font-size: 13px; color: #64748b;">Автообновление каждые 5 сек</div>
     </div>
-  </div>
-
-  <!-- АДМИН ПАНЕЛЬ (ВИДНА ТОЛЬКО ТЕБЕ) -->
-  <div class="container admin-panel" id="adminScreen">
-    <div class="card" style="text-align: left;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-        <h1>Панель Администратора</h1>
-        <button onclick="logout()" style="background:none; border:none; color:#94a3b8; cursor:pointer;">Выйти</button>
-      </div>
-
-      <div class="input-group">
-        <label>Поиск по нику</label>
-        <input type="text" id="searchAdmin" oninput="filterUsers()" placeholder="Начните вводить ник...">
-      </div>
-
-      <div class="admin-grid" id="usersList">
-        <!-- Сюда грузятся юзеры -->
-      </div>
-    </div>
-  </div>
-
-  <!-- МОДАЛКА ВХОДА В АДМИНКУ -->
-  <div class="modal" id="loginModal">
-    <div class="modal-content" style="text-align:center;">
-      <h3>Вход для админа</h3>
-      <input type="password" id="adminPass" placeholder="Пароль" style="margin: 15px 0;">
-      <button class="btn btn-primary" onclick="loginAdmin()">Войти</button>
+    
+    <div class="grid" id="userGrid">
+      <div class="empty-state">Загрузка данных...</div>
     </div>
   </div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-  import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import { getFirestore, collection, getDocs, doc, updateDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAscUjaztoWc_GK14a3QzWNsTvGb3eOFCI",
@@ -108,90 +76,71 @@
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
   const usersCol = collection(db, "binder_users");
-  const requestsCol = collection(db, "access_requests");
 
-  const ADMIN_PASS = "LVPD2026"; // Твой пароль от админки
-
-  window.checkAccess = async () => {
-    const nick = document.getElementById('inpNick').value.trim().toLowerCase();
-    const statusBox = document.getElementById('statusBox');
-
-    if(!nick) return showStatus("Введите ник!", "error");
-
+  async function loadData() {
+    const grid = document.getElementById('userGrid');
     try {
-      const q = query(usersCol, where("nick", "==", nick), where("banned", "==", false));
+      const q = query(usersCol, orderBy("createdAt", "desc"));
       const snap = await getDocs(q);
-
-      if(!snap.empty) {
-        showStatus("✅ Доступ разрешен! Запускайте биндер.", "success");
-      } else {
-        showStatus("❌ Доступ запрещен. Нажмите 'Запросить доступ'.", "error");
+      
+      if (snap.empty) {
+        grid.innerHTML = '<div class="empty-state">Пока нет заявок и пользователей</div>';
+        return;
       }
-    } catch(e) { showStatus("Ошибка соединения", "error"); }
-  };
 
-  window.requestAccess = async () => {
-    const nick = document.getElementById('inpNick').value.trim();
-    if(!nick) return alert("Введите ник!");
+      let html = '';
+      snap.forEach(d => {
+        const data = d.data();
+        const isOnline = (Date.now() - (data.lastSeen || 0)) < 300000; // 5 мин
+        const statusClass = data.status === 'pending' ? 'pending' : (isOnline ? 'online' : 'offline');
+        const statusText = data.status === 'pending' ? 'Заявка' : (isOnline ? 'Онлайн' : 'Офлайн');
+        
+        const cardClass = data.status === 'pending' ? 'request' : (data.banned ? 'banned' : '');
+        
+        let actions = '';
+        if (data.status === 'pending') {
+          actions = `
+            <button class="btn btn-allow" onclick="updateStatus('${d.id}', 'allowed')">✅ Разрешить</button>
+            <button class="btn btn-ban" onclick="updateStatus('${d.id}', 'banned')">❌ Отказать</button>
+          `;
+        } else if (!data.banned) {
+          actions = `<button class="btn btn-ban" onclick="updateStatus('${d.id}', 'banned')">🚫 Запретить доступ</button>`;
+        } else {
+          actions = `<button class="btn btn-allow" onclick="updateStatus('${d.id}', 'allowed')">🔓 Вернуть доступ</button>`;
+        }
 
-    try {
-      await addDoc(requestsCol, { nick: nick.toLowerCase(), realNick: nick, status: "pending", date: new Date() });
-      alert("✅ Заявка отправлена администратору!");
-    } catch(e) { alert("Ошибка отправки"); }
-  };
-
-  function showStatus(msg, type) {
-    const el = document.getElementById('statusBox');
-    el.textContent = msg;
-    el.className = `status-msg ${type}`;
-    el.style.display = 'block';
-  }
-
-  // --- ADMIN LOGIC ---
-  window.loginAdmin = () => {
-    if(document.getElementById('adminPass').value === ADMIN_PASS) {
-      document.getElementById('loginModal').classList.remove('active');
-      document.getElementById('mainScreen').style.display = 'none';
-      document.getElementById('adminScreen').style.display = 'block';
-      loadUsers();
-    } else { alert("Неверный пароль"); }
-  };
-
-  window.logout = () => location.reload();
-
-  async function loadUsers() {
-    const list = document.getElementById('usersList');
-    list.innerHTML = "Загрузка...";
-    const snap = await getDocs(usersCol);
-    list.innerHTML = "";
-
-    snap.forEach(d => {
-      const data = d.data();
-      const div = document.createElement('div');
-      div.className = 'user-card';
-      div.innerHTML = `
-        <div class="user-info"><b>${data.realNick || data.nick}</b><span>ID: ${data.id || '-'}</span></div>
-        <button class="btn-ban" onclick="banUser('${d.id}')">Запретить</button>
-      `;
-      list.appendChild(div);
-    });
-  }
-
-  window.banUser = async (id) => {
-    if(confirm("Заблокировать этого пользователя?")) {
-      await updateDoc(doc(db, "binder_users", id), { banned: true });
-      loadUsers();
+        html += `
+          <div class="card ${cardClass}">
+            <div class="status-badge ${statusClass}">${statusText}</div>
+            <div class="nick">${data.realNick || data.nick}</div>
+            <div class="info">
+              ID: ${data.id || '-'}<br>
+              Запрос: ${new Date(data.createdAt?.seconds * 1000).toLocaleString()}<br>
+              Последний актив: ${data.lastSeen ? new Date(data.lastSeen).toLocaleTimeString() : '-'}
+            </div>
+            <div class="actions">${actions}</div>
+          </div>
+        `;
+      });
+      grid.innerHTML = html;
+    } catch (e) {
+      grid.innerHTML = `<div class="empty-state" style="color:var(--danger)">Ошибка: ${e.message}</div>`;
     }
+  }
+
+  window.updateStatus = async (id, newStatus) => {
+    try {
+      await updateDoc(doc(db, "binder_users", id), {
+        status: newStatus,
+        banned: newStatus === 'banned',
+        updatedAt: new Date()
+      });
+      loadData();
+    } catch (e) { alert("Ошибка обновления: " + e.message); }
   };
 
-  window.filterUsers = () => {
-    // Простая фильтрация на клиенте для примера
-    const term = document.getElementById('searchAdmin').value.toLowerCase();
-    const cards = document.querySelectorAll('.user-card');
-    cards.forEach(c => {
-      c.style.display = c.textContent.toLowerCase().includes(term) ? 'flex' : 'none';
-    });
-  };
+  loadData();
+  setInterval(loadData, 5000);
 </script>
 </body>
 </html>
