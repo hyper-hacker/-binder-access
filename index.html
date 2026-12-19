@@ -22,7 +22,7 @@
   }
   .card:hover { transform: translateY(-3px); }
   .card.banned { border-left-color: var(--danger); opacity: 0.7; }
-  .card.request { border-left-color: #f59e0b; } /* Желтый для заявок */
+  .card.request { border-left-color: #f59e0b; }
   
   .nick { font-size: 18px; font-weight: 700; margin-bottom: 5px; }
   .info { font-size: 13px; color: #94a3b8; margin-bottom: 15px; line-height: 1.5; }
@@ -62,85 +62,73 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-  import { getFirestore, collection, getDocs, doc, updateDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
   const firebaseConfig = {
-    apiKey: "AIzaSyAscUjaztoWc_GK14a3QzWNsTvGb3eOFCI",
-    authDomain: "lvpd-hub.firebaseapp.com",
-    projectId: "lvpd-hub",
-    storageBucket: "lvpd-hub.firebasestorage.app",
-    messagingSenderId: "570788127007",
-    appId: "1:570788127007:web:21d5b0bf4ff9585d38902a"
+    apiKey: "AIzaSyC2xr4O3kfEij60gGKbb5SIdd0HzfTy9Ns",
+    authDomain: "lvpd-hub-512c6.firebaseapp.com",
+    databaseURL: "https://lvpd-hub-512c6-default-rtdb.firebaseio.com",
+    projectId: "lvpd-hub-512c6",
+    storageBucket: "lvpd-hub-512c6.firebasestorage.app",
+    messagingSenderId: "967730761318",
+    appId: "1:967730761318:web:8ff63599ff1e5d2ce3e7a7",
+    measurementId: "G-EY1453917M"
   };
 
   const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-  const usersCol = collection(db, "binder_users");
+  const db = getDatabase(app);
+  const usersRef = ref(db, 'users');
 
-  async function loadData() {
+  // Слушаем изменения в базе в реальном времени
+  onValue(usersRef, (snapshot) => {
+    const data = snapshot.val();
     const grid = document.getElementById('userGrid');
-    try {
-      const q = query(usersCol, orderBy("createdAt", "desc"));
-      const snap = await getDocs(q);
+    
+    if (!data) {
+      grid.innerHTML = '<div class="empty-state">Пока нет заявок и пользователей</div>';
+      return;
+    }
+
+    let html = '';
+    Object.keys(data).forEach(key => {
+      const user = data[key];
+      const isOnline = (Date.now() - (user.lastSeen || 0)) < 300000; // 5 мин
+      const statusClass = user.status === 'pending' ? 'pending' : (isOnline ? 'online' : 'offline');
+      const statusText = user.status === 'pending' ? 'Заявка' : (isOnline ? 'Онлайн' : 'Офлайн');
       
-      if (snap.empty) {
-        grid.innerHTML = '<div class="empty-state">Пока нет заявок и пользователей</div>';
-        return;
+      const cardClass = user.status === 'pending' ? 'request' : (user.banned ? 'banned' : '');
+      
+      let actions = '';
+      if (user.status === 'pending') {
+        actions = `
+          <button class="btn btn-allow" onclick="updateUser('${key}', {status: 'allowed', banned: false})">✅ Разрешить</button>
+          <button class="btn btn-ban" onclick="updateUser('${key}', {status: 'banned', banned: true})">❌ Отказать</button>
+        `;
+      } else if (!user.banned) {
+        actions = `<button class="btn btn-ban" onclick="updateUser('${key}', {status: 'banned', banned: true})">🚫 Запретить</button>`;
+      } else {
+        actions = `<button class="btn btn-allow" onclick="updateUser('${key}', {status: 'allowed', banned: false})">🔓 Вернуть</button>`;
       }
 
-      let html = '';
-      snap.forEach(d => {
-        const data = d.data();
-        const isOnline = (Date.now() - (data.lastSeen || 0)) < 300000; // 5 мин
-        const statusClass = data.status === 'pending' ? 'pending' : (isOnline ? 'online' : 'offline');
-        const statusText = data.status === 'pending' ? 'Заявка' : (isOnline ? 'Онлайн' : 'Офлайн');
-        
-        const cardClass = data.status === 'pending' ? 'request' : (data.banned ? 'banned' : '');
-        
-        let actions = '';
-        if (data.status === 'pending') {
-          actions = `
-            <button class="btn btn-allow" onclick="updateStatus('${d.id}', 'allowed')">✅ Разрешить</button>
-            <button class="btn btn-ban" onclick="updateStatus('${d.id}', 'banned')">❌ Отказать</button>
-          `;
-        } else if (!data.banned) {
-          actions = `<button class="btn btn-ban" onclick="updateStatus('${d.id}', 'banned')">🚫 Запретить доступ</button>`;
-        } else {
-          actions = `<button class="btn btn-allow" onclick="updateStatus('${d.id}', 'allowed')">🔓 Вернуть доступ</button>`;
-        }
-
-        html += `
-          <div class="card ${cardClass}">
-            <div class="status-badge ${statusClass}">${statusText}</div>
-            <div class="nick">${data.realNick || data.nick}</div>
-            <div class="info">
-              ID: ${data.id || '-'}<br>
-              Запрос: ${new Date(data.createdAt?.seconds * 1000).toLocaleString()}<br>
-              Последний актив: ${data.lastSeen ? new Date(data.lastSeen).toLocaleTimeString() : '-'}
-            </div>
-            <div class="actions">${actions}</div>
+      html += `
+        <div class="card ${cardClass}">
+          <div class="status-badge ${statusClass}">${statusText}</div>
+          <div class="nick">${user.realNick || user.nick}</div>
+          <div class="info">
+            ID: ${user.id || '-'}<br>
+            Запрос: ${new Date(user.createdAt).toLocaleString()}<br>
+            Актив: ${user.lastSeen ? new Date(user.lastSeen).toLocaleTimeString() : '-'}
           </div>
-        `;
-      });
-      grid.innerHTML = html;
-    } catch (e) {
-      grid.innerHTML = `<div class="empty-state" style="color:var(--danger)">Ошибка: ${e.message}</div>`;
-    }
-  }
+          <div class="actions">${actions}</div>
+        </div>
+      `;
+    });
+    grid.innerHTML = html;
+  });
 
-  window.updateStatus = async (id, newStatus) => {
-    try {
-      await updateDoc(doc(db, "binder_users", id), {
-        status: newStatus,
-        banned: newStatus === 'banned',
-        updatedAt: new Date()
-      });
-      loadData();
-    } catch (e) { alert("Ошибка обновления: " + e.message); }
+  window.updateUser = (key, updates) => {
+    update(ref(db, `users/${key}`), updates);
   };
-
-  loadData();
-  setInterval(loadData, 5000);
 </script>
 </body>
 </html>
