@@ -25,16 +25,12 @@
       var(--bg);
     color: var(--text);
     min-height: 100vh;
-    padding: 30px 20px;
+    padding: 30px 20px 100px;
     overflow-x: hidden;
   }
-
   .container { max-width: 1280px; margin: 0 auto; }
 
-  .header {
-    display: flex; justify-content: space-between; align-items: center;
-    flex-wrap: wrap; gap: 15px; margin-bottom: 26px;
-  }
+  .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 26px; }
   .brand { display: flex; align-items: center; gap: 14px; }
   .brand-icon {
     width: 48px; height: 48px; border-radius: 14px;
@@ -56,42 +52,21 @@
     background: rgba(34,197,94,.08); border: 1px solid rgba(34,197,94,.25);
     padding: 8px 14px; border-radius: 30px; font-size: 13px; color: #86efac;
   }
-  .live-dot {
-    width: 9px; height: 9px; border-radius: 50%; background: var(--success);
-    box-shadow: 0 0 0 0 rgba(34,197,94,.7); animation: pulseDot 1.6s infinite;
-  }
-  @keyframes pulseDot {
-    0% { box-shadow: 0 0 0 0 rgba(34,197,94,.7); }
-    70% { box-shadow: 0 0 0 10px rgba(34,197,94,0); }
-    100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
-  }
+  .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 0 rgba(34,197,94,.7); animation: pulseDot 1.6s infinite; }
+  @keyframes pulseDot { 0%{box-shadow:0 0 0 0 rgba(34,197,94,.7)} 70%{box-shadow:0 0 0 10px rgba(34,197,94,0)} 100%{box-shadow:0 0 0 0 rgba(34,197,94,0)} }
 
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 22px; }
-  .stat {
-    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 16px 18px; display: flex; align-items: center; gap: 14px;
-    backdrop-filter: blur(10px);
-  }
-  .stat-icon {
-    width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
-    font-size: 20px; background: rgba(59,130,246,.15);
-  }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; display: flex; align-items: center; gap: 14px; backdrop-filter: blur(10px); }
+  .stat-icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; background: rgba(59,130,246,.15); }
   .stat-num { font-size: 22px; font-weight: 800; }
   .stat-label { font-size: 12px; color: var(--muted); }
 
   .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
-  .tab {
-    padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
-    background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.07);
-    color: var(--muted); cursor: pointer; transition: .2s;
-  }
+  .tab { padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.07); color: var(--muted); cursor: pointer; transition: .2s; }
   .tab:hover { color: #fff; border-color: var(--accent); }
-  .tab.active {
-    background: linear-gradient(135deg, var(--accent), #2563eb);
-    color: #fff; border-color: transparent; box-shadow: 0 6px 20px rgba(59,130,246,.35);
-  }
+  .tab.active { background: linear-gradient(135deg, var(--accent), #2563eb); color: #fff; border-color: transparent; box-shadow: 0 6px 20px rgba(59,130,246,.35); }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 18px; }
 
   .card {
     background: var(--card); border-radius: 16px; padding: 20px;
@@ -100,13 +75,9 @@
     transition: transform .25s, box-shadow .25s, border-color .25s;
   }
   .card.animate-in { animation: cardIn .35s ease both; }
-  @keyframes cardIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes cardIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
   .card:hover { transform: translateY(-4px); box-shadow: 0 14px 36px rgba(0,0,0,.45); }
-
-  .card::before {
-    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
-    background: var(--accent);
-  }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); }
   .card.online::before { background: var(--success); }
   .card.offline::before { background: #64748b; }
   .card.pending::before { background: var(--warn); }
@@ -121,63 +92,60 @@
   .nick { font-size: 18px; font-weight: 800; color: #fff; }
   .db-key { font-size: 11px; color: #64748b; }
 
-  .badge {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 5px 11px; border-radius: 20px; font-size: 11px;
-    font-weight: 700; text-transform: uppercase; letter-spacing: .4px;
-    white-space: nowrap;
-  }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
   .badge-online { background: rgba(34,197,94,.15); color: #4ade80; border: 1px solid rgba(34,197,94,.35); }
   .badge-offline { background: rgba(148,163,184,.12); color: #94a3b8; border: 1px solid rgba(148,163,184,.25); }
   .badge-pending { background: rgba(245,158,11,.15); color: #fbbf24; border: 1px solid rgba(245,158,11,.35); animation: blinkWarn 1.8s infinite; }
   .badge-banned { background: rgba(239,68,68,.15); color: #f87171; border: 1px solid rgba(239,68,68,.35); }
-
   @keyframes blinkWarn { 0%,100%{opacity:1} 50%{opacity:.6} }
-
-  .pulse-icon {
-    width: 8px; height: 8px; border-radius: 50%; background: currentColor;
-    box-shadow: 0 0 8px currentColor; flex-shrink: 0;
-  }
+  .pulse-icon { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; flex-shrink: 0; }
   .badge-online .pulse-icon { animation: pulseDot 1.4s infinite; }
 
-  .info-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px;
-    margin: 14px 0 16px; font-size: 13px;
-  }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin: 14px 0 16px; font-size: 13px; }
   .info-item { background: rgba(255,255,255,.03); padding: 8px 10px; border-radius: 8px; }
   .info-label { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
   .info-val { font-weight: 600; color: #e2e8f0; }
-  .id-pill {
-    display: inline-block; padding: 2px 8px; border-radius: 6px;
-    background: rgba(59,130,246,.18); color: #93c5fd; font-weight: 700;
-  }
+  .id-pill { display: inline-block; padding: 2px 8px; border-radius: 6px; background: rgba(59,130,246,.18); color: #93c5fd; font-weight: 700; }
+  .money-pill { display: inline-block; padding: 2px 8px; border-radius: 6px; background: rgba(34,197,94,.18); color: #86efac; font-weight: 700; }
 
   .actions { display: flex; gap: 10px; }
-  .btn {
-    flex: 1; padding: 10px 12px; border: none; border-radius: 10px;
-    font-size: 13px; font-weight: 700; cursor: pointer;
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    transition: transform .15s, filter .2s;
-  }
+  .btn { flex: 1; padding: 10px 12px; border: none; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform .15s, filter .2s; }
   .btn:active { transform: scale(.96); }
   .btn-allow { background: linear-gradient(135deg, #16a34a, #22c55e); color: #fff; box-shadow: 0 6px 16px rgba(34,197,94,.25); }
-  .btn-allow:hover { filter: brightness(1.1); }
   .btn-ban { background: rgba(239,68,68,.14); color: #f87171; border: 1px solid rgba(239,68,68,.35); }
   .btn-ban:hover { background: var(--danger); color: #fff; }
 
-  .empty-state {
-    grid-column: 1 / -1; text-align: center; padding: 70px 20px;
-    color: var(--muted); background: rgba(255,255,255,.02); border-radius: 16px; border: 1px dashed rgba(255,255,255,.08);
-  }
+  .empty-state { text-align: center; padding: 70px 20px; color: var(--muted); background: rgba(255,255,255,.02); border-radius: 16px; border: 1px dashed rgba(255,255,255,.08); }
   .empty-icon { font-size: 42px; margin-bottom: 10px; opacity: .5; }
 
-  .toast-wrap { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 999; }
-  .toast {
-    background: rgba(15,23,42,.95); border: 1px solid var(--accent); color: #fff;
-    padding: 12px 18px; border-radius: 12px; font-size: 13px; font-weight: 600;
-    box-shadow: 0 10px 30px rgba(0,0,0,.5); animation: toastIn .25s ease;
+  /* КОМАНДНАЯ СТРОКА */
+  .console-panel {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    width: calc(100% - 40px); max-width: 1280px;
+    background: rgba(11, 17, 32, 0.96); border: 1px solid var(--accent);
+    border-radius: 14px; padding: 14px 18px; backdrop-filter: blur(14px);
+    box-shadow: 0 12px 40px rgba(0,0,0,.65); z-index: 50;
   }
-  @keyframes toastIn { from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)} }
+  .console-title { font-size: 12px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .console-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .console-row select, .console-row input {
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
+    color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 13px; outline: none;
+  }
+  .console-row select { width: 210px; }
+  .console-row input { flex: 1; min-width: 220px; }
+  .console-row select:focus, .console-row input:focus { border-color: var(--accent); }
+  .console-row button {
+    padding: 10px 20px; border-radius: 10px; border: none; cursor: pointer;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    color: #fff; font-weight: 700; font-size: 13px;
+  }
+  .console-row button:hover { filter: brightness(1.1); }
+  .console-status { font-size: 11px; color: var(--success); margin-top: 6px; min-height: 15px; }
+
+  .toast-wrap { position: fixed; right: 20px; top: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 999; }
+  .toast { background: rgba(15,23,42,.95); border: 1px solid var(--accent); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.5); animation: toastIn .25s ease; }
+  @keyframes toastIn { from{opacity:0;transform:translateY(-10px)} to{opacity:1;transform:translateY(0)} }
 </style>
 </head>
 <body>
@@ -197,22 +165,10 @@
   </div>
 
   <div class="stats">
-    <div class="stat">
-      <div class="stat-icon">👥</div>
-      <div><div class="stat-num" id="statTotal">0</div><div class="stat-label">Всего пользователей</div></div>
-    </div>
-    <div class="stat">
-      <div class="stat-icon" style="background:rgba(34,197,94,.15)">🟢</div>
-      <div><div class="stat-num" id="statOnline" style="color:#4ade80">0</div><div class="stat-label">Биндер запущен</div></div>
-    </div>
-    <div class="stat">
-      <div class="stat-icon" style="background:rgba(245,158,11,.15)">🟡</div>
-      <div><div class="stat-num" id="statPending" style="color:#fbbf24">0</div><div class="stat-label">Заявки</div></div>
-    </div>
-    <div class="stat">
-      <div class="stat-icon" style="background:rgba(239,68,68,.15)">🔴</div>
-      <div><div class="stat-num" id="statBanned" style="color:#f87171">0</div><div class="stat-label">Забанено</div></div>
-    </div>
+    <div class="stat"><div class="stat-icon">👥</div><div><div class="stat-num" id="statTotal">0</div><div class="stat-label">Всего пользователей</div></div></div>
+    <div class="stat"><div class="stat-icon" style="background:rgba(34,197,94,.15)">🟢</div><div><div class="stat-num" id="statOnline" style="color:#4ade80">0</div><div class="stat-label">Биндер запущен</div></div></div>
+    <div class="stat"><div class="stat-icon" style="background:rgba(245,158,11,.15)">🟡</div><div><div class="stat-num" id="statPending" style="color:#fbbf24">0</div><div class="stat-label">Заявки</div></div></div>
+    <div class="stat"><div class="stat-icon" style="background:rgba(239,68,68,.15)">🔴</div><div><div class="stat-num" id="statBanned" style="color:#f87171">0</div><div class="stat-label">Забанено</div></div></div>
   </div>
 
   <div class="tabs" id="tabs">
@@ -230,11 +186,25 @@
   </div>
 </div>
 
+<!-- КОМАНДНАЯ СТРОКА -->
+<div class="console-panel">
+  <div class="console-title">
+    <span>💬 Командная строка — отправка текста/команд в чат SA-MP</span>
+    <span id="cmdTargetHint"></span>
+  </div>
+  <div class="console-row">
+    <select id="cmdUser"></select>
+    <input id="cmdInput" placeholder="Введите текст или /команду..." />
+    <button id="cmdSend">Отправить в чат</button>
+  </div>
+  <div class="console-status" id="cmdStatus"></div>
+</div>
+
 <div class="toast-wrap" id="toastWrap"></div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-  import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+  import { getDatabase, ref, onValue, update, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyC2xr4O3kfEij60gGKbb5SIdd0HzfTy9Ns",
@@ -253,7 +223,7 @@
 
   let usersData = {};
   let currentFilter = 'all';
-  const cardCache = new Map(); // key -> { root, refs, sig }
+  const cardCache = new Map();
 
   function parseTs(val) {
     if (!val) return null;
@@ -261,8 +231,7 @@
       const num = Number(val);
       if (num > 9999999999999 && String(Math.floor(num)).length === 14) {
         const s = String(Math.floor(num));
-        const iso = `${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6,8)}T${s.slice(8,10)}:${s.slice(10,12)}:${s.slice(12,14)}Z`;
-        return new Date(iso);
+        return new Date(`${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6,8)}T${s.slice(8,10)}:${s.slice(10,12)}:${s.slice(12,14)}Z`);
       }
       return new Date(num);
     }
@@ -280,8 +249,17 @@
     return mskFmt.format(date).replace(',', '');
   }
 
-  function timeAgo(date) {
-    if (!date || isNaN(date.getTime())) return '—';
+  function formatUptime(ms) {
+    if (!ms || ms < 0) return '00:00:00';
+    const totalSec = Math.floor(ms / 1000);
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+  }
+
+  function timeAgoShort(date) {
+    if (!date || isNaN(date.getTime())) return '';
     const diff = Math.max(0, Date.now() - date.getTime());
     const sec = Math.floor(diff / 1000);
     if (sec < 5) return 'только что';
@@ -298,15 +276,12 @@
     const fresh = lastSeen && (Date.now() - lastSeen.getTime()) < 45000;
     const running = user.binderRunning === true && fresh;
 
-    if (user.banned || user.status === 'banned') {
+    if (user.banned || user.status === 'banned')
       return { cls: 'banned', badge: 'badge-banned', text: 'Заблокирован', isOnline: false, isBanned: true, isPending: false };
-    }
-    if (user.status === 'pending') {
+    if (user.status === 'pending')
       return { cls: 'pending', badge: 'badge-pending', text: 'Заявка', isOnline: false, isBanned: false, isPending: true };
-    }
-    if (running) {
+    if (running)
       return { cls: 'online', badge: 'badge-online', text: 'Биндер запущен', isOnline: true, isBanned: false, isPending: false };
-    }
     return { cls: 'offline', badge: 'badge-offline', text: 'Офлайн', isOnline: false, isBanned: false, isPending: false };
   }
 
@@ -339,11 +314,19 @@
           <div class="info-val"><span class="id-pill"></span></div>
         </div>
         <div class="info-item">
-          <div class="info-label">Активность (МСК)</div>
-          <div class="info-val ago-val"></div>
+          <div class="info-label">Баланс</div>
+          <div class="info-val"><span class="money-pill"></span></div>
         </div>
         <div class="info-item">
-          <div class="info-label">Последний пинг</div>
+          <div class="info-label">Время работы</div>
+          <div class="info-val uptime-val"></div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Последняя активность</div>
+          <div class="info-val activity-val"></div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Последний запуск</div>
           <div class="info-val ping-val"></div>
         </div>
         <div class="info-item">
@@ -360,17 +343,17 @@
       badge: el.querySelector('.badge'),
       badgeText: el.querySelector('.badge-text'),
       idPill: el.querySelector('.id-pill'),
-      agoVal: el.querySelector('.ago-val'),
+      moneyPill: el.querySelector('.money-pill'),
+      uptimeVal: el.querySelector('.uptime-val'),
+      activityVal: el.querySelector('.activity-val'),
       pingVal: el.querySelector('.ping-val'),
       createdVal: el.querySelector('.created-val'),
       actions: el.querySelector('.actions')
     };
 
-    // Убираем класс анимации после первого проигрывания, чтобы не дёргалось
     el.addEventListener('animationend', () => el.classList.remove('animate-in'), { once: true });
-
     document.getElementById('userGrid').appendChild(el);
-    const entry = { el, refs, sig: '' };
+    const entry = { el, refs };
     cardCache.set(key, entry);
     return entry;
   }
@@ -410,7 +393,6 @@
     const presentKeys = new Set(keys);
     let visibleCount = 0;
 
-    // Удаляем карточки, которых больше нет в базе
     for (const [key, entry] of cardCache.entries()) {
       if (!presentKeys.has(key)) {
         entry.el.remove();
@@ -429,53 +411,63 @@
       if (st.isBanned) banned++;
 
       let entry = cardCache.get(key);
-      if (!entry) {
-        entry = createCard(key, user);
-      }
-
+      if (!entry) entry = createCard(key, user);
       const { el, refs } = entry;
 
-      // Статус-класс
       if (!el.classList.contains(st.cls)) {
         el.classList.remove('online', 'offline', 'pending', 'banned');
         el.classList.add(st.cls);
       }
 
-      // Бейдж
       refs.badge.className = 'badge ' + st.badge;
-      if (refs.badgeText.textContent !== st.text)
-        refs.badgeText.textContent = st.text;
+      if (refs.badgeText.textContent !== st.text) refs.badgeText.textContent = st.text;
 
-      // Ник/ключ
       const nickStr = user.realNick || user.nick || key;
       if (refs.nick.textContent !== nickStr) refs.nick.textContent = nickStr;
+
       const keyStr = 'key: ' + key;
       if (refs.dbKey.textContent !== keyStr) refs.dbKey.textContent = keyStr;
 
-      // ID
       const idStr = String(user.id ?? '-');
       if (refs.idPill.textContent !== idStr) refs.idPill.textContent = idStr;
 
-      // Время
-      const created = parseTs(user.createdAt);
+      const moneyNum = Number(user.money || 0);
+      const moneyStr = isNaN(moneyNum) ? '0 $' : moneyNum.toLocaleString('ru-RU') + ' $';
+      if (refs.moneyPill.textContent !== moneyStr) refs.moneyPill.textContent = moneyStr;
+
+      const startedAt = parseTs(user.startedAt || user.lastSeen);
       const lastSeen = parseTs(user.lastSeen);
+      const lastActivity = parseTs(user.lastActivity || user.lastSeen);
+      const created = parseTs(user.createdAt);
 
-      const agoStr = timeAgo(lastSeen);
-      if (refs.agoVal.textContent !== agoStr) refs.agoVal.textContent = agoStr;
+      // Время работы (если онлайн — тикает от startedAt; если офлайн — сколько работал / последний запуск)
+      let uptimeStr = '—';
+      if (st.isOnline && startedAt) {
+        uptimeStr = '⏱ ' + formatUptime(Date.now() - startedAt.getTime());
+      } else if (startedAt && lastSeen && lastSeen > startedAt) {
+        uptimeStr = 'Был в сети: ' + formatUptime(lastSeen.getTime() - startedAt.getTime());
+      } else if (startedAt) {
+        uptimeStr = 'Запуск: ' + formatMsk(startedAt);
+      }
+      if (refs.uptimeVal.textContent !== uptimeStr) refs.uptimeVal.textContent = uptimeStr;
 
-      const pingStr = formatMsk(lastSeen);
+      // Последняя активность (нажатие клавиш/мыши) — фиксированное время
+      const actStr = lastActivity
+        ? formatMsk(lastActivity) + ' (' + timeAgoShort(lastActivity) + ')'
+        : '—';
+      if (refs.activityVal.textContent !== actStr) refs.activityVal.textContent = actStr;
+
+      // Последний запуск / пинг
+      const pingStr = startedAt ? formatMsk(startedAt) : formatMsk(lastSeen);
       if (refs.pingVal.textContent !== pingStr) refs.pingVal.textContent = pingStr;
 
       const createdStr = formatMsk(created);
       if (refs.createdVal.textContent !== createdStr) refs.createdVal.textContent = createdStr;
 
-      // Кнопки
       updateActions(refs, key, st);
 
-      // Фильтр
       const visible = matchesFilter(user, st);
-      const targetDisplay = visible ? '' : 'none';
-      if (el.style.display !== targetDisplay) el.style.display = targetDisplay;
+      el.style.display = visible ? '' : 'none';
       if (visible) visibleCount++;
     });
 
@@ -486,7 +478,70 @@
 
     emptyState.style.display = (visibleCount === 0) ? '' : 'none';
     grid.style.display = (visibleCount === 0) ? 'none' : '';
+
+    syncConsoleUsers();
   }
+
+  // --- Командная строка ---
+  const cmdUserSelect = document.getElementById('cmdUser');
+  const cmdInput = document.getElementById('cmdInput');
+  const cmdSend = document.getElementById('cmdSend');
+  const cmdStatus = document.getElementById('cmdStatus');
+
+  function syncConsoleUsers() {
+    const keys = Object.keys(usersData || {});
+    const prev = cmdUserSelect.value;
+
+    if (keys.length === 0) {
+      cmdUserSelect.innerHTML = '<option value="">Нет пользователей</option>';
+      return;
+    }
+
+    let html = '';
+    keys.forEach(key => {
+      const u = usersData[key];
+      const st = getUserStatus(u);
+      const nick = u.realNick || u.nick || key;
+      const prefix = st.isOnline ? '🟢 ' : '⚪ ';
+      html += `<option value="${key}">${prefix}${nick} [ID: ${u.id ?? '-'}]</option>`;
+    });
+
+    cmdUserSelect.innerHTML = html;
+    if (prev && keys.includes(prev)) cmdUserSelect.value = prev;
+  }
+
+  cmdSend.onclick = async () => {
+    const key = cmdUserSelect.value;
+    const text = cmdInput.value.trim();
+    if (!key) {
+      cmdStatus.style.color = '#f87171';
+      cmdStatus.textContent = 'Выберите пользователя';
+      return;
+    }
+    if (!text) {
+      cmdStatus.style.color = '#fbbf24';
+      cmdStatus.textContent = 'Введите текст или команду';
+      return;
+    }
+
+    try {
+      await set(ref(db, `commands/${key}`), {
+        text: text,
+        sentAt: Date.now(),
+        status: 'pending'
+      });
+      cmdStatus.style.color = '#4ade80';
+      cmdStatus.textContent = `Команда отправлена для ${key}: "${text}"`;
+      cmdInput.value = '';
+    } catch (e) {
+      cmdStatus.style.color = '#f87171';
+      cmdStatus.textContent = 'Ошибка отправки: ' + e.message;
+    }
+  };
+
+  cmdInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') cmdSend.click();
+  });
 
   function updateClock() {
     document.getElementById('mskClock').textContent = 'МСК: ' + mskFmt.format(new Date()).replace(',', '');
